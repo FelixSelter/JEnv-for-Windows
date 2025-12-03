@@ -123,7 +123,7 @@ Describe 'JEnv add command' {
     }
 
     It "Should not add another jenv with same name" {
-        & $jenv add fake1 $PSScriptRoot/Fake-Executables/java/v2 | Should -Be 'Theres already a JEnv with that name. Consider using "jenv list"'
+        & $jenv add fake1 $PSScriptRoot/Fake-Executables/java/v2 | Should -Be 'Theres already a JEnv with the name fake1. Consider using "jenv list"'
     }
 
     It "Should not add an invalid jenv" {
@@ -138,11 +138,11 @@ Describe 'JEnv local command' {
     }
 
     It "Should add a valid local" {
-        & $jenv local fake1 | Should -Be  @('fake1', 'is now your local java version for', "C:\JEnv-for-Windows\tests")
+        & $jenv local fake1 | Should -Be  "fake1 is now your local java version for $PSScriptRoot"
         $config = Get-Content -Path ($Env:APPDATA + "\JEnv\jenv.config.json") -Raw |  ConvertFrom-Json
 
         $template = @([PSCustomObject]@{
-                path = "C:\JEnv-for-Windows\tests"
+                path = $PSScriptRoot
                 name = "fake1"
             })
         $config.locals | ConvertTo-Json | Should -Be ($template | ConvertTo-Json)
@@ -150,11 +150,11 @@ Describe 'JEnv local command' {
 
     It "Should add a valid local with different path and jdk" {
         Set-Location $HOME
-        & $jenv local fake2 | Should -Be  @('fake2', 'is now your local java version for', $HOME)
+        & $jenv local fake2 | Should -Be  "fake2 is now your local java version for $HOME"
         $config = Get-Content -Path ($Env:APPDATA + "\JEnv\jenv.config.json") -Raw |  ConvertFrom-Json
 
         $template = @([PSCustomObject]@{
-                path = "C:\JEnv-for-Windows\tests"
+                path = $PSScriptRoot
                 name = "fake1"
             }, [PSCustomObject]@{
                 path = $HOME
@@ -164,11 +164,11 @@ Describe 'JEnv local command' {
     }
 
     It "Should replace jenv for path if path already in config" {
-        & $jenv local fake1 | Should -Be  @('Your replaced your java version for', $HOME, 'with', 'fake1')
+        & $jenv local fake1 | Should -Be  "You replaced your java version for $HOME with fake1"
         $config = Get-Content -Path ($Env:APPDATA + "\JEnv\jenv.config.json") -Raw |  ConvertFrom-Json
 
         $template = @([PSCustomObject]@{
-                path = "C:\JEnv-for-Windows\tests"
+                path = $PSScriptRoot
                 name = "fake1"
             }, [PSCustomObject]@{
                 path = $HOME
@@ -186,7 +186,7 @@ Describe 'JEnv local command' {
         $config = Get-Content -Path ($Env:APPDATA + "\JEnv\jenv.config.json") -Raw |  ConvertFrom-Json
 
         $template = @([PSCustomObject]@{
-                path = "C:\JEnv-for-Windows\tests"
+                path = $PSScriptRoot
                 name = "fake1"
             })
         $config.locals | ConvertTo-Json | Should -Be ($template | ConvertTo-Json)
