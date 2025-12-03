@@ -130,7 +130,40 @@ Describe 'JEnv add command' {
         & $jenv add invalid $PSScriptRoot/Fake-Executables/java/ | Should -Be $PSScriptRoot/Fake-Executables/java/"/bin/java.exe not found. Your Path is not a valid JAVA_HOME"
     }
 }
-    
+
+Describe 'JEnv update command' {
+
+    BeforeAll {
+        $env:Path = $userPath + ";" + $PSHOME + ";" + $systemPath
+    }
+
+    It "Should update an existing JEnv with a new path" {
+        & $jenv update fake1 $PSScriptRoot/Fake-Executables/java/v1_1 | Should -Be "Successfully updated the JEnv fake1 with new path: $PSScriptRoot/Fake-Executables/java/v1_1"
+        $config = Get-Content -Path ($Env:APPDATA + "\JEnv\jenv.config.json") -Raw |  ConvertFrom-Json
+        $template = @([PSCustomObject]@{
+            name = "fake1"
+            path = "$($PSScriptRoot)/Fake-Executables/java/v1_1"
+        }, [PSCustomObject]@{
+            name = "fake2"
+            path = "$($PSScriptRoot)/Fake-Executables/java/v2"
+        })
+        $config.jenvs | ConvertTo-Json | Should -Be ($template | ConvertTo-Json)
+    }
+
+    It "should fail when updating a non-existent JEnv" {
+        & $jenv update fake1_1 $PSScriptRoot/Fake-Executables/java/v1_1 | Should -Be "No JEnv found with the name fake1_1. Consider using ""jenv list"" or ""jenv add"""
+    }
+
+    It "Should not update to an invalid jenv" {
+        & $jenv update fake1 $PSScriptRoot/Fake-Executables/java/ | Should -Be $PSScriptRoot/Fake-Executables/java/"/bin/java.exe not found. Your Path is not a valid JAVA_HOME"
+    }
+
+    It "should fail when trying to update with name 'remove'" {
+        & $jenv add remove wrongpath | Should -Be 'Your JEnv name cannot be "remove". Checkout "jenv remove"'
+    }
+
+}
+
 Describe 'JEnv local command' {
 
     BeforeAll {
